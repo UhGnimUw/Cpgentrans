@@ -1,0 +1,24 @@
+# 统一配置文件
+
+## LLM大模型配置 (LoRA微调后模型)
+LLM_BASE_URL: "http://localhost:8989"
+LLM_API_KEY: "your-api-key"
+LLM_MODEL: "Qwen3.5-4B-lora"
+USE_LORA: true
+LORA_PATH: "/path/to/loraout/lora_gen_and_eng/"
+BASE_MODEL_PATH: "/path/to/Qwen3___5-4B"
+
+## Embedding模型配置 (8988端口API服务)
+EMBEDDING_BASE_URL: "http://localhost:8988"
+EMBEDDING_MODEL: "bge-m3"
+
+## Rerank模型配置 (8987端口API服务)
+RERANK_BASE_URL: "http://localhost:8987"
+RERANK_MODEL: "bge-reranker"
+
+## ChromaDB配置
+CHROMA_DB_PATH: "../chroma_db"
+
+## BM25缓存配置
+BM25_DATA_PATH: "chinese-poetry/doc/train.json"
+BM25_CACHE_PATH: "chinese-poetry/cache/"
