@@ -12,7 +12,7 @@
 ## 架构
 
 ```
-用户 → Web (5001) → Agent API (5000) → LangChain → LLM/VectorDB
+用户 → Web (9000) → Agent API (9001) → LangChain → LLM/VectorDB
 ```
 
 ## 目录结构
@@ -64,10 +64,11 @@ python web/app.py
 
 | 服务 | 端口 |
 |------|------|
-| Web UI | 5001 |
-| Agent API | 5000 |
-| LLM API | 8989 |
-| Embedding API | 8988 |
+| Web UI | 9000 |
+| Agent API | 9001 |
+| Embedding API | 9002 |
+| Rerank API | 9003 |
+| LLM API | 9004 |
 
 ## API接口
 

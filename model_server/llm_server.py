@@ -16,7 +16,7 @@ import uvicorn
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'config', 'llm.yaml')
+config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'config', 'config.yaml')
 with open(config_path, 'r', encoding='utf-8') as f:
     config = yaml.safe_load(f)
 
@@ -50,8 +50,8 @@ def load_model():
     logger.info("加载Qwen模型 + LoRA权重")
 
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    base_model_path = config.get('BASE_MODEL_PATH', '../Qwen3___5-4B')
-    lora_path_cfg = config.get('LORA_PATH', '/mnt/e/test/proj/poetry/loraout/lora_gen_and_eng/')
+    base_model_path = config.get('BASE_MODEL_PATH', 'YOUR_BASE_MODEL_PATH')
+    lora_path_cfg = config.get('LORA_PATH', 'YOUR_LORA_PATH')
     use_lora = config.get('USE_LORA', True)
 
     if base_model_path.startswith('./') or base_model_path.startswith('../'):
@@ -109,7 +109,7 @@ async def chat_completions(request: ChatRequest):
         with torch.no_grad():
             outputs = model.generate(
                 **inputs, max_new_tokens=request.max_tokens,
-                temperature=request.temperature, do_sample=True, top_p=0.9,
+                temperature=request.temperature, do_sample=True, top_p=config.get('LLM_TOP_P', 0.9),
             )
 
         response_text = tokenizer.decode(outputs[0][len(inputs.input_ids[0]):], skip_special_tokens=True)
@@ -133,7 +133,7 @@ async def completions(request: CompletionRequest):
         with torch.no_grad():
             outputs = model.generate(
                 **inputs, max_new_tokens=request.max_tokens,
-                temperature=request.temperature, do_sample=True, top_p=0.9,
+                temperature=request.temperature, do_sample=True, top_p=config.get('LLM_TOP_P', 0.9),
             )
 
         response_text = tokenizer.decode(outputs[0][len(inputs.input_ids[0]):], skip_special_tokens=True)
@@ -160,7 +160,7 @@ async def health():
 
 def main():
     load_model()
-    port = 8989
+    port = config.get('LLM_SERVER_PORT', 8989)
     logger.info(f"启动API服务: http://0.0.0.0:{port}")
     uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
 

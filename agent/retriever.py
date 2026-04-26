@@ -49,7 +49,9 @@ class RetrieverWithRerank:
     def retrieve(self, query: str, top_k: int = 20) -> List:
         return self.ensemble_retriever.invoke(query)
 
-    def retrieve_with_rerank(self, query: str, rerank_top_n: int = 5, log_enabled: bool = True) -> List:
+    def retrieve_with_rerank(self, query: str, rerank_top_n: int = None, log_enabled: bool = True) -> List:
+        if rerank_top_n is None:
+            rerank_top_n = self.config.get('RERANK_TOP_N', 5)
         bm25_raw, vector_raw, candidates = self.ensemble_retriever.invoke_with_sources(query)
 
         if not candidates:
@@ -61,8 +63,8 @@ class RetrieverWithRerank:
             import requests
             rerank_response = requests.post(
                 f"{self.rerank_url}/rerank",
-                json={"model": "bge-m3", "query": query, "documents": [c.page_content for c in candidates], "top_n": rerank_top_n},
-                timeout=30
+                json={"model": self.config.get('RERANK_MODEL', 'bge-m3'), "query": query, "documents": [c.page_content for c in candidates], "top_n": rerank_top_n},
+                timeout=self.config.get('RERANK_TIMEOUT', 30)
             )
             reranked = rerank_response.json().get("results", [])
 

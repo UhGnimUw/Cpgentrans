@@ -21,7 +21,14 @@ class BM25RetrieverWrapper:
         return self._get_relevant_documents(query)
 
 
-def create_bm25_retriever(data_path: str = None, k: int = 20, cache_path: str = None):
+def create_bm25_retriever(data_path: str = None, k: int = None, cache_path: str = None):
+    import yaml
+    config_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'config', 'config.yaml')
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = yaml.safe_load(f)
+
+    if k is None:
+        k = config.get('BM25_K', 20)
     if cache_path is None:
         cache_path = os.path.join(os.path.dirname(__file__), 'bm25_cache.pkl')
 

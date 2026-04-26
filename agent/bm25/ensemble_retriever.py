@@ -56,13 +56,20 @@ class EnsembleRetriever:
 
 
 class ChromaRetriever:
-    def __init__(self, top_k: int = 20):
-        self.top_k = top_k
-        self.embedding_url = 'http://localhost:8988'
-        self.chroma_path = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-            'chroma_db'
-        )
+    def __init__(self, top_k: int = None):
+        import yaml
+        config_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'config', 'config.yaml')
+        with open(config_path, 'r', encoding='utf-8') as f:
+            config = yaml.safe_load(f)
+        self.top_k = top_k if top_k is not None else config.get('CHROMA_TOP_K', 20)
+        self.embedding_url = config.get('EMBEDDING_BASE_URL', 'http://localhost:8988')
+        chroma_db_cfg = config.get('CHROMA_DB_PATH', '../chroma_db')
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        if os.path.isabs(chroma_db_cfg):
+            self.chroma_path = chroma_db_cfg
+        else:
+            self.chroma_path = os.path.normpath(os.path.join(project_root, chroma_db_cfg))
+        self.collection_name = config.get('CHROMA_COLLECTION_NAME', 'poetry')
         self._init_chroma()
 
     def _init_chroma(self):
@@ -70,7 +77,7 @@ class ChromaRetriever:
             path=self.chroma_path,
             settings=Settings(anonymized_telemetry=False)
         )
-        self.collection = self.chroma_client.get_collection("poetry")
+        self.collection = self.chroma_client.get_collection(self.collection_name)
 
     def invoke(self, query: str) -> List[Document]:
         return self._get_relevant_documents(query)
@@ -100,7 +107,7 @@ class ChromaRetriever:
             return []
 
 
-def create_ensemble_retriever(vector_k: int = 20, bm25_k: int = 20, weights: list = None):
+def create_ensemble_retriever(vector_k: int = None, bm25_k: int = None, weights: list = None, rrf_k: int = None):
     import yaml
     config_path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
@@ -108,6 +115,13 @@ def create_ensemble_retriever(vector_k: int = 20, bm25_k: int = 20, weights: lis
     )
     with open(config_path, 'r', encoding='utf-8') as f:
         config = yaml.safe_load(f)
+
+    if vector_k is None:
+        vector_k = config.get('ENSEMBLE_VECTOR_K', 20)
+    if bm25_k is None:
+        bm25_k = config.get('ENSEMBLE_BM25_K', 20)
+    if rrf_k is None:
+        rrf_k = config.get('ENSEMBLE_RRF_K', 60)
 
     project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
     cache_path = config.get('BM25_CACHE_PATH', '')
@@ -126,12 +140,12 @@ def create_ensemble_retriever(vector_k: int = 20, bm25_k: int = 20, weights: lis
     bm25_retriever = create_bm25_retriever(k=bm25_k, data_path=data_path, cache_path=cache_path)
 
     if weights is None:
-        weights = [0.5, 0.5]
+        weights = config.get('ENSEMBLE_WEIGHTS', [0.5, 0.5])
 
     ensemble = EnsembleRetriever(
         retrievers=[bm25_retriever, vector_retriever],
         weights=weights,
-        k=60
+        k=rrf_k
     )
     return ensemble
 

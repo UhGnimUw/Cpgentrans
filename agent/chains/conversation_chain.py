@@ -11,11 +11,18 @@ from ..memory import history_manager
 
 
 class ConversationChain:
+    def __init__(self):
+        import yaml
+        import os
+        config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'config', 'config.yaml')
+        with open(config_path, 'r', encoding='utf-8') as f:
+            self.config = yaml.safe_load(f)
+
     def chat(self, query: str, session_id: str, mode: str = "generate") -> Tuple[str, List, str]:
         retrieved_docs = []
 
         if mode == "generate":
-            retrieved_docs = retriever_instance.retrieve_with_rerank(query, rerank_top_n=5)
+            retrieved_docs = retriever_instance.retrieve_with_rerank(query, rerank_top_n=self.config.get('RERANK_TOP_N', 5))
             context = self._format_docs(retrieved_docs)
             prompt_text = f"请根据以下现代汉语解释，创作一首符合描述的古诗：{query}\n参考诗句：{context}"
             response = llm_instance.chat(prompt_text)
@@ -40,7 +47,7 @@ class ConversationChain:
 
     def _build_conversation_messages(self, history_msgs: list, current_input: str) -> list:
         from langchain_core.messages import HumanMessage, AIMessage
-        max_history = 10
+        max_history = self.config.get('MAX_HISTORY', 10)
         recent_history = history_msgs[-max_history:] if len(history_msgs) > max_history else history_msgs
 
         messages = []

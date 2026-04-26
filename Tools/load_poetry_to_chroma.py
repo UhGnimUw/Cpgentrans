@@ -6,15 +6,21 @@ import os
 import requests
 from pathlib import Path
 from tqdm import tqdm
+import yaml
 
 SCRIPT_DIR = Path(__file__).parent
+
+config_path = SCRIPT_DIR.parent / "config" / "config.yaml"
+with open(config_path, 'r', encoding='utf-8') as f:
+    config = yaml.safe_load(f)
+
 DATA_DIR = SCRIPT_DIR.parent / "chinese-poetry"
 CHROMA_DIR = SCRIPT_DIR.parent / "chroma_db"
 PROGRESS_FILE = SCRIPT_DIR / "vectorize_progress.json"
-COLLECTION_NAME = "poetry"
-EMBEDDING_API_URL = "http://localhost:8988"
-EMBEDDING_MODEL = "bge-m3"
-BATCH_SIZE = 128
+COLLECTION_NAME = config.get('LOAD_POETRY_COLLECTION_NAME', 'poetry')
+EMBEDDING_API_URL = config.get('EMBEDDING_BASE_URL', 'http://localhost:8988')
+EMBEDDING_MODEL = config.get('EMBEDDING_MODEL', 'bge-m3')
+BATCH_SIZE = config.get('LOAD_POETRY_BATCH_SIZE', 128)
 
 
 def load_progress():

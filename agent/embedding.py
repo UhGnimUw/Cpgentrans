@@ -25,15 +25,16 @@ class EmbeddingClient:
         try:
             response = requests.post(
                 f"{self.base_url}/embeddings",
-                json={"model": "bge-m3", "input": texts},
-                timeout=30
+                json={"model": self.config.get('EMBEDDING_MODEL', 'bge-m3'), "input": texts},
+                timeout=self.config.get('EMBEDDING_TIMEOUT', 30)
             )
             response.raise_for_status()
             result = response.json()
             return result.get("embeddings", [])
         except Exception as e:
             print(f"Embedding调用失败: {e}")
-            return [[0.0] * 1024 for _ in texts]
+            dimension = self.config.get('EMBEDDING_DIMENSION', 1024)
+            return [[0.0] * dimension for _ in texts]
 
 
 embedding_instance = EmbeddingClient()

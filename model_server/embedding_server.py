@@ -9,9 +9,14 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 import uvicorn
+import yaml
 
-MODEL_PATH = "/mnt/e/test/proj/poetry/bge-m3"
-PORT = 8988
+config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'config', 'config.yaml')
+with open(config_path, 'r', encoding='utf-8') as f:
+    config = yaml.safe_load(f)
+
+MODEL_PATH = config.get('EMBEDDING_MODEL_PATH', 'YOUR_EMBEDDING_MODEL_PATH')
+PORT = config.get('EMBEDDING_SERVER_PORT', 8988)
 
 app = FastAPI(title="BGE-M3 Embedding API")
 model = None

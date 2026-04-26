@@ -23,8 +23,3 @@ jieba>=0.42.0
 pyyaml>=6.0
 tqdm>=4.66.0
 requests>=2.31.0
-
-# Quantization
-bitsandbytes>=0.41.0
-accelerate>=0.25.0
-datasets>=2.14.0

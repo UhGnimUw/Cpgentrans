@@ -103,4 +103,11 @@ async def clear_history(session_id: str):
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=5000)
+    import yaml
+    import os
+    config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'config', 'config.yaml')
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = yaml.safe_load(f)
+    host = config.get('AGENT_SERVER_HOST', '0.0.0.0')
+    port = config.get('AGENT_SERVER_PORT', 5000)
+    uvicorn.run(app, host=host, port=port)
